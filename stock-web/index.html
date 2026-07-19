@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="基于 AkShare 上市公司数据实验的本地 Web 查询与质量检查工作台">
+  <title>Ruyi StockLab · 上市公司数据工作台</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="ambient ambient-one"></div>
+  <div class="ambient ambient-two"></div>
+
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="主导航">
+      <a class="brand" href="#home" aria-label="Ruyi StockLab 首页">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 40 40" role="img">
+            <path d="M8 28.5 15 21l5 3 11-13" />
+            <path d="M26 11h5v5" />
+          </svg>
+        </span>
+        <span class="brand-copy"><strong>Ruyi StockLab</strong><small>上市公司数据实验室</small></span>
+      </a>
+
+      <nav class="nav-list">
+        <button class="nav-item active" data-view="home" type="button">
+          <span class="nav-icon">⌂</span><span>数据首页</span>
+        </button>
+        <button class="nav-item" data-view="query" type="button">
+          <span class="nav-icon">⌕</span><span>公司查询</span>
+        </button>
+        <button class="nav-item" data-view="quality" type="button">
+          <span class="nav-icon">✓</span><span>数据校验</span>
+        </button>
+        <button class="nav-item" data-view="guide" type="button">
+          <span class="nav-icon">i</span><span>实验说明</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-spacer"></div>
+      <div class="data-source-card">
+        <span class="pulse-dot"></span>
+        <div><small>当前数据源</small><strong id="sidebar-source">内置演示数据</strong></div>
+      </div>
+      <button class="sidebar-import" id="sidebar-import" type="button">
+        <span>⇧</span> 导入 CSV
+      </button>
+      <div class="sidebar-foot">AkShare · Local first</div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div class="mobile-brand">Ruyi StockLab</div>
+        <div class="topbar-status">
+          <span class="status-dot"></span>
+          <span>本地数据模式</span>
+          <span class="status-separator"></span>
+          <span id="header-date">—</span>
+        </div>
+        <div class="topbar-actions">
+          <input id="csv-file-input" type="file" accept=".csv,text/csv" hidden>
+          <button class="button secondary" id="import-button" type="button">
+            <span>⇧</span> 导入上市公司.csv
+          </button>
+          <button class="icon-button" id="theme-button" type="button" aria-label="切换视觉亮度">◐</button>
+          <div class="avatar" aria-label="本地用户">RY</div>
+        </div>
+      </header>
+
+      <section class="view active" id="view-home" data-view-panel="home">
+        <div class="page-heading home-heading">
+          <div>
+            <span class="eyebrow">MARKET DATA WORKSPACE</span>
+            <h1>上市公司数据工作台</h1>
+            <p>连接 AkShare 数据采集脚本，在一个界面完成概览、检索与质量验收。</p>
+          </div>
+          <div class="heading-badge"><span></span> 数据服务就绪</div>
+        </div>
+
+        <div class="hero-search">
+          <span class="search-symbol">⌕</span>
+          <input id="global-search" type="search" placeholder="输入股票代码、公司名称或行业，例如 000001、平安银行、银行">
+          <kbd>Enter</kbd>
+          <button class="button primary" id="global-search-button" type="button">开始查询 <span>→</span></button>
+        </div>
+
+        <div class="metrics-grid">
+          <article class="metric-card cyan">
+            <div class="metric-top"><span class="metric-icon">▤</span><span class="trend up">数据集</span></div>
+            <strong id="metric-companies">8</strong>
+            <span>上市公司记录</span>
+            <small>当前浏览器数据源</small>
+          </article>
+          <article class="metric-card purple">
+            <div class="metric-top"><span class="metric-icon">◇</span><span class="trend">沪 · 深 · 北</span></div>
+            <strong id="metric-exchanges">3</strong>
+            <span>证券交易所</span>
+            <small>覆盖主要 A 股市场</small>
+          </article>
+          <article class="metric-card green">
+            <div class="metric-top"><span class="metric-icon">⌘</span><span class="trend up">可检索</span></div>
+            <strong id="metric-industries">5</strong>
+            <span>行业分类</span>
+            <small>支持关键字组合检索</small>
+          </article>
+          <article class="metric-card amber">
+            <div class="metric-top"><span class="metric-icon">✓</span><span class="trend up">严格模式</span></div>
+            <strong id="metric-quality">100%</strong>
+            <span>关键字段完整度</span>
+            <small>失败标记与空值检查</small>
+          </article>
+        </div>
+
+        <div class="dashboard-grid">
+          <article class="panel company-panel">
+            <div class="panel-header">
+              <div><span class="panel-kicker">COMPANY SNAPSHOT</span><h2>重点公司概览</h2></div>
+              <button class="text-button" id="view-pingan" type="button">查看完整信息 <span>→</span></button>
+            </div>
+            <div class="company-spotlight">
+              <div class="company-identity">
+                <div class="company-logo">PA</div>
+                <div><h3>平安银行</h3><p>000001 · 深圳证券交易所</p></div>
+              </div>
+              <div class="company-tags"><span>深市主板</span><span>银行</span><span class="live-tag">数据正常</span></div>
+            </div>
+            <div class="company-stats">
+              <div><small>总股本</small><strong>194.06 亿股</strong><span>资本规模</span></div>
+              <div><small>流通股</small><strong>194.06 亿股</strong><span>流通比例 100%</span></div>
+              <div><small>上市日期</small><strong>1991-04-03</strong><span>上市超过 30 年</span></div>
+              <div><small>数据状态</small><strong class="green-text">完整</strong><span>关键字段已通过</span></div>
+            </div>
+            <div class="insight-strip">
+              <span class="insight-icon">✦</span>
+              <div><strong>数据洞察</strong><p>银行行业样本充足，可通过公司代码进行精准查询，也可使用“银行”关键字获取行业公司集合。</p></div>
+            </div>
+          </article>
+
+          <article class="panel quality-panel">
+            <div class="panel-header compact">
+              <div><span class="panel-kicker">DATA QUALITY</span><h2>数据健康度</h2></div>
+              <span class="mini-badge">实时计算</span>
+            </div>
+            <div class="quality-ring" id="quality-ring" style="--score: 100">
+              <div><strong id="quality-ring-value">100</strong><span>质量评分</span></div>
+            </div>
+            <div class="quality-list">
+              <div><span><i class="dot green-dot"></i>关键字段</span><strong id="quality-complete">完整</strong></div>
+              <div><span><i class="dot cyan-dot"></i>重复代码</span><strong id="quality-duplicates">0 条</strong></div>
+              <div><span><i class="dot purple-dot"></i>非法标记</span><strong id="quality-illegal">0 条</strong></div>
+            </div>
+          </article>
+
+          <article class="panel table-panel">
+            <div class="panel-header">
+              <div><span class="panel-kicker">RECENT RECORDS</span><h2>公司数据预览</h2></div>
+              <div class="table-actions"><span id="dataset-label">演示数据 · 8 条</span><button class="text-button" id="open-query" type="button">进入查询</button></div>
+            </div>
+            <div class="table-scroll">
+              <table>
+                <thead><tr><th>股票代码</th><th>公司简称</th><th>交易所</th><th>板块</th><th>行业</th><th>上市日期</th><th>数据状态</th></tr></thead>
+                <tbody id="company-table-body"></tbody>
+              </table>
+            </div>
+          </article>
+
+          <article class="panel exchange-panel">
+            <div class="panel-header compact">
+              <div><span class="panel-kicker">DISTRIBUTION</span><h2>交易所分布</h2></div>
+            </div>
+            <div class="distribution" id="exchange-distribution"></div>
+            <p class="chart-note">按当前载入数据统计，仅用于数据结构展示。</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="view" id="view-query" data-view-panel="query">
+        <div class="page-heading">
+          <div><span class="eyebrow">COMPANY EXPLORER</span><h1>公司信息查询</h1><p>对应 03、04 脚本：支持六位股票代码精确查询和名称、行业关键字检索。</p></div>
+          <div class="heading-badge purple-badge"><span></span> 本地检索</div>
+        </div>
+
+        <article class="query-console panel">
+          <div class="query-tabs" role="tablist" aria-label="查询方式">
+            <button class="query-tab active" data-query-mode="code" type="button"><span>01</span> 股票代码查询</button>
+            <button class="query-tab" data-query-mode="keyword" type="button"><span>02</span> 关键字查询</button>
+          </div>
+          <div class="query-row">
+            <div class="query-input-wrap">
+              <span>⌕</span>
+              <input id="query-input" value="000001" aria-label="查询条件">
+              <small id="query-hint">请输入六位股票代码</small>
+            </div>
+            <button class="button primary large" id="query-button" type="button">查询公司信息 <span>→</span></button>
+          </div>
+          <div class="quick-keywords" id="quick-keywords">
+            <span>快捷案例</span>
+            <button data-mode="code" data-value="000001" type="button">000001</button>
+            <button data-mode="code" data-value="600036" type="button">600036</button>
+            <button data-mode="keyword" data-value="银行" type="button">银行</button>
+            <button data-mode="keyword" data-value="半导体" type="button">半导体</button>
+          </div>
+        </article>
+
+        <div id="query-result" class="query-result" aria-live="polite"></div>
+      </section>
+
+      <section class="view" id="view-quality" data-view-panel="quality">
+        <div class="page-heading">
+          <div><span class="eyebrow">VALIDATION CENTER</span><h1>数据质量校验</h1><p>在浏览器中快速预检关键字段、重复证券代码与失败标记，再使用 02 脚本完成严格修复。</p></div>
+          <button class="button primary" id="quality-import" type="button">导入 CSV 进行校验</button>
+        </div>
+
+        <div class="quality-summary-grid">
+          <article class="panel validation-score-card">
+            <span class="panel-kicker">OVERALL SCORE</span>
+            <div class="score-number"><strong id="validation-score">100</strong><span>/ 100</span></div>
+            <p id="validation-summary">当前数据通过浏览器端基础检查</p>
+            <button class="button secondary full" id="run-validation" type="button">重新执行校验</button>
+          </article>
+          <article class="panel check-list-panel">
+            <div class="panel-header compact"><div><span class="panel-kicker">CHECKLIST</span><h2>验收项目</h2></div></div>
+            <div class="validation-list" id="validation-list"></div>
+          </article>
+        </div>
+
+        <article class="panel workflow-panel">
+          <div class="panel-header"><div><span class="panel-kicker">REPAIR WORKFLOW</span><h2>02 脚本的安全修复流程</h2></div><span class="mini-badge">原文件保护</span></div>
+          <div class="workflow-steps">
+            <div><span>1</span><strong>读取并识别</strong><p>找出缺失公司、空关键字段与失败标记。</p></div>
+            <i>→</i>
+            <div><span>2</span><strong>重新查询</strong><p>使用 AkShare 重试并保存修复断点。</p></div>
+            <i>→</i>
+            <div><span>3</span><strong>严格验收</strong><p>校验代码范围、重复项和字段完整性。</p></div>
+            <i>→</i>
+            <div><span>4</span><strong>备份替换</strong><p>全部通过后才原子替换正式 CSV。</p></div>
+          </div>
+        </article>
+      </section>
+
+      <section class="view" id="view-guide" data-view-panel="guide">
+        <div class="page-heading">
+          <div><span class="eyebrow">EXPERIMENT GUIDE</span><h1>实验脚本与使用说明</h1><p>从环境准备、全量采集到本地检索的完整实验链路。</p></div>
+        </div>
+        <div class="script-grid">
+          <article class="panel script-card"><span class="script-index">01</span><div><h2>查询上市公司</h2><p>获取沪深京 A 股清单并逐家公司补充详细资料。</p><code>01_查询上市公司.py</code></div></article>
+          <article class="panel script-card"><span class="script-index">02</span><div><h2>补充缺失数据</h2><p>修复缺失、空值和非法失败标记，严格保护原数据。</p><code>02_查询并补充缺失数据.py</code></div></article>
+          <article class="panel script-card"><span class="script-index">03</span><div><h2>按代码查询</h2><p>默认以 000001 为案例，显示公司的全部本地字段。</p><code>03_根据股票代码查询公司信息.py</code></div></article>
+          <article class="panel script-card"><span class="script-index">04</span><div><h2>按关键字查询</h2><p>默认以“银行”为案例，返回行业内匹配公司集合。</p><code>04_根据关键字查询公司信息.py</code></div></article>
+        </div>
+        <article class="panel command-panel">
+          <div><span class="panel-kicker">QUICK START</span><h2>启动 Web 应用</h2></div>
+          <pre><code>cd stock-web
+..\.venv-akshare\Scripts\python.exe -m http.server 8000
+
+# 浏览器访问 http://127.0.0.1:8000</code></pre>
+          <div class="notice"><span>i</span><p>页面默认使用演示数据。点击右上角“导入上市公司.csv”，即可在浏览器内完成真实数据概览和查询；文件不会上传到服务器。</p></div>
+        </article>
+      </section>
+    </main>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="app.js"></script>
+</body>
+</html>
